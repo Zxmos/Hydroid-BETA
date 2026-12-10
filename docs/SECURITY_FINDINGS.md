@@ -74,8 +74,12 @@ session. The app's SDK path and JDK were corrected to the already-installed
 Android SDK (API 36 / Build-Tools 36.1.0) and JDK 21. A debug build then stalled
 while repeatedly attempting NDK setup and reporting duplicate/inconsistent SDK
 metadata; `flutter doctor` also reports Android license status unknown. Resolve
-the SDK metadata and license status, then rebuild, inspect the merged release
-manifest, verify signing, and test the installed app on devices.
+the SDK metadata and license status. The installed Android CLI redirects
+`sdkmanager` to a newer command that rejects Flutter's `--licenses` option, so
+use Android Studio's SDK Manager or a Flutter-compatible command-line tools
+version. The legacy tools download was attempted but the connection was
+aborted. Then rebuild, inspect the merged release manifest, verify signing,
+and test the installed app on devices.
 
 ### M5 — Offline behavior is not specified
 

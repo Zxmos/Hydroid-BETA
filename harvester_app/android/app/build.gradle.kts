@@ -13,6 +13,8 @@ val releaseStoreFile = providers.environmentVariable("HYDROREAP_UPLOAD_STORE_FIL
 val releaseStorePassword = providers.environmentVariable("HYDROREAP_UPLOAD_STORE_PASSWORD").orNull
 val releaseKeyAlias = providers.environmentVariable("HYDROREAP_UPLOAD_KEY_ALIAS").orNull
 val releaseKeyPassword = providers.environmentVariable("HYDROREAP_UPLOAD_KEY_PASSWORD").orNull
+val allowLocalTestCleartext =
+    providers.environmentVariable("HYDROREAP_LOCAL_TEST_ALLOW_CLEARTEXT").orNull == "true"
 
 android {
     namespace = "com.example.harvester_app"
@@ -36,6 +38,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["hydroReapAllowCleartext"] = allowLocalTestCleartext.toString()
     }
 
     signingConfigs {
@@ -69,8 +72,11 @@ gradle.taskGraph.whenReady {
     }
     if (buildsRelease) {
         val missing = buildList {
-            if (hydroReapApplicationId.startsWith("com.example.")) {
-                add("HYDROREAP_APPLICATION_ID (a package ID owned by your organization)")
+            val validApplicationId =
+                Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$")
+                    .matches(hydroReapApplicationId)
+            if (!validApplicationId || hydroReapApplicationId.startsWith("com.example.")) {
+                add("HYDROREAP_APPLICATION_ID (a valid package ID owned by your organization)")
             }
             if (releaseStoreFile.isNullOrBlank()) add("HYDROREAP_UPLOAD_STORE_FILE")
             if (releaseStorePassword.isNullOrBlank()) add("HYDROREAP_UPLOAD_STORE_PASSWORD")

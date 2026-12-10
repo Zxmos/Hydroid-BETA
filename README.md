@@ -1,5 +1,51 @@
 # HydroReap
 
+## Mobile app
+
+The maintained Flutter client is in [`harvester_app/`](./harvester_app/).
+See its [setup and release instructions](./harvester_app/README.md).
+
+### Test in a local browser (no APK)
+
+Requirements: Node.js 22+, Flutter, and Chrome/Edge. From PowerShell at the
+repository root:
+
+```powershell
+.\scripts\start_local_web_test.ps1
+```
+
+Open `http://127.0.0.1:5000` in a browser. The script starts an API bound only
+to `127.0.0.1:3000`, plus the Flutter web preview. It creates a separate local
+test database under `%LOCALAPPDATA%\HydroReap\local-web-test`; this does not use
+the production Render service or the root production database. Press Ctrl+C in
+the same PowerShell window to stop both services. The local test database
+remains on disk for reuse.
+
+The script generates a local-only account on first run and prints its email and
+password in the PowerShell window. These credentials are saved under the local
+test data directory, not in the repository. The `.test` address cannot receive
+email and the account is not a real service account. Use the registration page
+to test signup with a different address, then sign out and log back in to test
+login. Pair a sample machine manually (for example `FH-004`) or open
+`http://127.0.0.1:3000/qr/QR_Code_Sheet.html` for the sample QR sheet. Demo
+Mode is simulated and does not control hardware.
+
+### Test APK
+
+The optimized test APK is checked in at
+[`test-artifacts/HydroReap-test.apk`](./test-artifacts/HydroReap-test.apk).
+It uses the test-only package ID `com.company.hydroreap.test`, the standard
+Android debug signing key, and the Android-emulator API URL
+`http://10.0.2.2:3000`. It is not production-signed and must not be published.
+Start the local test script on the host machine before signing in from an
+Android emulator. The artifact has local-test cleartext HTTP enabled only for
+the emulator-to-host API connection; normal builds keep it disabled.
+
+For another local test build, supply signing values in your local environment
+and enable the test-only cleartext switch. Do not put signing passwords or keys
+in the repository. Use an organization-owned package ID and a private upload
+key for any real release.
+
 ## Cloud server
 
 The Node.js server stores accounts, paired machines, and usage history in SQLite. It requires Node.js 22 or newer.

@@ -12,11 +12,23 @@ Verification performed:
 - `npm test`: 5 tests passed.
 - `flutter analyze`: no issues found.
 - `flutter test`: 20 tests passed.
-- `flutter build apk --release`: failed in Gradle after 8m 12s with `25.0.3`.
+- `flutter build apk --release` before correcting the local SDK/JDK settings:
+  failed in Gradle after 8m 12s with `25.0.3`.
+- Android `gradlew help --no-daemon`: succeeded under JDK 21, validating Gradle
+  project configuration.
+- Android `:app:assembleRelease --dry-run` without signing values: rejected
+  with the expected missing-publisher-configuration message.
 - The app's local SDK path and Flutter SDK/JDK selection were corrected to the
   installed Android SDK (`D:\Jomarie\Android\Sdk`) and JDK 21.
 - `flutter doctor -v` now detects Android SDK 36.1.0, platform 36, and
   Build-Tools 36.1.0, but reports Android license status unknown.
+- `flutter doctor --android-licenses` did not complete: the installed
+  `sdkmanager` redirects to the newer Android CLI, which says `--licenses` is
+  no longer supported and exits with a native failure. The owner's license
+  authorization was not completed by this command.
+- Attempting to download a Flutter-compatible legacy SDK manager from Google's
+  official repository failed because the connection was aborted; no legacy
+  tools were installed.
 - A debug APK build did not complete; it repeatedly attempted NDK setup and
   reported duplicate/inconsistent SDK package locations. It was stopped after
   more than 12 minutes without an APK result.

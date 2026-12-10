@@ -12,15 +12,24 @@ JDK 25 is not verified. This workspace uses JDK 21. Keep `local.properties`
 machine-local; do not commit SDK paths.
 
 ```powershell
+flutter config --android-sdk "C:\Android\Sdk"
+flutter config --jdk-dir "C:\Program Files\Eclipse Adoptium\jdk-21"
+flutter doctor --android-licenses
+flutter doctor -v
 cd harvester_app
 flutter pub get
 flutter analyze
 flutter test
 ```
 
-For Android builds, accept the Android SDK licenses and verify the environment
-with `flutter doctor -v`. The main manifest requires Internet and camera
-permissions; camera access is used for QR pairing.
+Replace the example SDK/JDK paths with the installed locations. Accept the
+Android SDK licenses when prompted. The main manifest requires Internet and
+camera permissions; camera access is used for QR pairing.
+
+If `flutter doctor --android-licenses` reports that the flag is unsupported
+because the installed Android CLI replaced `sdkmanager`, use Android Studio's
+SDK Manager to review/accept the installed SDK licenses, then rerun
+`flutter doctor -v`.
 
 ## Production Android release
 

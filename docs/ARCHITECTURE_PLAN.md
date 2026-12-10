@@ -38,9 +38,9 @@ machine/history records, so an incomplete payload can delete data.
 
 1. Owner supplies the organization-owned Android application ID and provisions
    an upload keystore outside source control.
-2. Set up Android SDK Command-line Tools, the required SDK platform/build tools,
-   and a Gradle-compatible JDK (JDK 17 for the current Android Gradle Plugin
-   8.9.1); run `flutter doctor -v`.
+2. Resolve remaining Android SDK package metadata/license issues. The workspace
+   currently uses JDK 21 with Android Gradle Plugin 8.9.1; run
+   `flutter doctor -v` and complete a debug build.
 3. Configure persistent backend storage only after approving the hosting plan
    and backup/restore procedure. Do not rely on ephemeral Render storage for
    production SQLite data.
