@@ -1,0 +1,17 @@
+# Default ignored files
+/shelf/
+/workspace.xml
+node_modules/
+.env
+.env.*
+!.env.example
+hydroreap_cloud_db.json
+hydroreap_cloud.db
+hydroreap_cloud.db-shm
+hydroreap_cloud.db-wal
+.gradle/
+build/
+local.properties
+*.iml
+*.jks
+*.keystore

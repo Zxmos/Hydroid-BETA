@@ -1,0 +1,19 @@
+
+{
+  "mcpServers": {
+    "dart": {
+      "type": "stdio",
+      "command": "dart",
+      "args": ["mcp-server"],
+      "tools": ["*"]
+    },
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp/oauth",
+      "tools": [
+        "resolve-library-id",
+        "query-docs"
+      ]
+    }
+  }
+}
