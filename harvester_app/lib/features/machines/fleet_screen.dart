@@ -16,12 +16,61 @@ class FleetScreen extends ConsumerWidget {
     final machines = ref.watch(fleetProvider.select((s) => s.machines));
     final isSyncing = ref.watch(fleetProvider.select((s) => s.isSyncing));
     final errorMessage = ref.watch(fleetProvider.select((s) => s.errorMessage));
-    final lastSyncedAt = ref.watch(fleetProvider.select((s) => s.lastSyncedAt));
+    final onlineCount = machines
+        .where(
+          (machine) => const {
+            'online',
+            'active',
+            'harvesting',
+          }.contains(machine.status.toLowerCase()),
+        )
+        .length;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('HydroReap Fleet'),
+        toolbarHeight: 68,
+        titleSpacing: 18,
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'TEST',
+              style: TextStyle(
+                color: HydroColors.moonBlue,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.8,
+              ),
+            ),
+            Text(
+              'My Machines',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
         actions: [
+          IconButton(
+            tooltip: 'Fleet information',
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('My Machines'),
+                content: const Text(
+                  'Machines linked to your operator account appear here. '
+                  'Direct Control opens the isolated simulator; physical '
+                  'machine commands are not enabled.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Close'),
+                  ),
+                ],
+              ),
+            ),
+            icon: const Icon(Icons.info_outline),
+          ),
           IconButton(
             tooltip: 'Sync now',
             onPressed: isSyncing
@@ -29,145 +78,141 @@ class FleetScreen extends ConsumerWidget {
                 : () => ref.read(fleetProvider.notifier).syncNow(),
             icon: isSyncing
                 ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
+                    width: 19,
+                    height: 19,
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.sync),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/scan'),
-        backgroundColor: HydroColors.deepNavy,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.qr_code_scanner),
-        label: const Text('Pair QR'),
-      ),
       body: RefreshIndicator(
         onRefresh: () =>
             ref.read(fleetProvider.notifier).syncNow(forceRefresh: true),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 720;
-            return Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1000),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 116),
+              children: [
+                if (errorMessage != null) ...[
+                  ErrorBanner(
+                    message: errorMessage,
+                    onRetry: () => ref
+                        .read(fleetProvider.notifier)
+                        .syncNow(forceRefresh: true),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                _FleetSummary(
+                  onlineCount: onlineCount,
+                  linkedCount: machines.length,
+                  onAdd: () => context.push('/scan'),
+                ),
+                const SizedBox(height: 18),
+                Row(
                   children: [
-                    if (errorMessage != null) ...[
-                      ErrorBanner(
-                        message: errorMessage,
-                        onRetry: () => ref
-                            .read(fleetProvider.notifier)
-                            .syncNow(forceRefresh: true),
+                    const Expanded(
+                      child: Text(
+                        'REGISTERED HARVESTER FLEET',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.42,
+                        ),
                       ),
-                      const SizedBox(height: 12),
-                    ],
-                    _SyncSummaryCard(
-                      machineCount: machines.length,
-                      lastSyncedAt: lastSyncedAt,
                     ),
-                    const SizedBox(height: 16),
-                    if (machines.isEmpty)
-                      _EmptyFleetCard(
-                        onPairTap: () => context.push('/scan'),
-                        onDemoTap: () => context.go('/demo'),
-                      )
-                    else if (isWide)
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 12,
-                              mainAxisSpacing: 12,
-                              mainAxisExtent: 158,
-                            ),
-                        itemCount: machines.length,
-                        itemBuilder: (context, index) => _MachineCard(
-                          key: ValueKey(machines[index].id),
-                          machine: machines[index],
-                        ),
-                      )
-                    else
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: machines.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) => _MachineCard(
-                          key: ValueKey(machines[index].id),
-                          machine: machines[index],
-                        ),
+                    TextButton(
+                      onPressed: () => context.go('/demo'),
+                      child: const Text(
+                        'Direct Control',
+                        style: TextStyle(fontWeight: FontWeight.w800),
                       ),
+                    ),
                   ],
                 ),
-              ),
-            );
-          },
+                if (machines.isEmpty)
+                  _EmptyFleet(
+                    onPair: () => context.push('/scan'),
+                    onDemo: () => context.go('/demo'),
+                  )
+                else
+                  for (final machine in machines) ...[
+                    _MachineCard(key: ValueKey(machine.id), machine: machine),
+                    const SizedBox(height: 10),
+                  ],
+                const SizedBox(height: 2),
+                OutlinedButton.icon(
+                  onPressed: () => context.push('/scan'),
+                  icon: const Icon(Icons.qr_code_scanner),
+                  label: const Text('Scan QR Code to Add New Machine'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _SyncSummaryCard extends StatelessWidget {
-  const _SyncSummaryCard({
-    required this.machineCount,
-    required this.lastSyncedAt,
+class _FleetSummary extends StatelessWidget {
+  const _FleetSummary({
+    required this.onlineCount,
+    required this.linkedCount,
+    required this.onAdd,
   });
 
-  final int machineCount;
-  final DateTime? lastSyncedAt;
+  final int onlineCount;
+  final int linkedCount;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
-    final syncedLabel = lastSyncedAt == null
-        ? 'Not synced yet'
-        : 'Synced ${lastSyncedAt!.hour.toString().padLeft(2, '0')}:${lastSyncedAt!.minute.toString().padLeft(2, '0')}:${lastSyncedAt!.second.toString().padLeft(2, '0')}';
-
+    final colorScheme = Theme.of(context).colorScheme;
     return Card(
-      color: HydroColors.deepNavy,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
-            const Icon(
-              Icons.hub_outlined,
-              color: HydroColors.iceSurface,
-              size: 30,
-            ),
-            const SizedBox(width: 14),
+            Icon(Icons.circle, size: 10, color: colorScheme.primary),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$machineCount Paired Harvester${machineCount == 1 ? '' : 's'}',
+                    '$onlineCount Online / $linkedCount Linked',
                     style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    syncedLabel,
-                    style: const TextStyle(
-                      color: HydroColors.iceSurface,
-                      fontSize: 12,
-                    ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Tap any harvester below to view its telemetry and status',
+                    style: TextStyle(fontSize: 11),
                   ),
                 ],
               ),
             ),
-            const StatusBadge(label: 'Cloud Sync', tone: StatusTone.neutral),
+            const SizedBox(width: 8),
+            FilledButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add, size: 16),
+              label: const Text('Add'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(70, 42),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+            ),
           ],
         ),
       ),
@@ -175,55 +220,43 @@ class _SyncSummaryCard extends StatelessWidget {
   }
 }
 
-class _EmptyFleetCard extends StatelessWidget {
-  const _EmptyFleetCard({required this.onPairTap, required this.onDemoTap});
+class _EmptyFleet extends StatelessWidget {
+  const _EmptyFleet({required this.onPair, required this.onDemo});
 
-  final VoidCallback onPairTap;
-  final VoidCallback onDemoTap;
+  final VoidCallback onPair;
+  final VoidCallback onDemo;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(18),
         child: Column(
           children: [
-            const Icon(
-              Icons.qr_code_2,
-              size: 48,
-              color: HydroColors.slateAccent,
+            Icon(
+              Icons.directions_boat_outlined,
+              size: 36,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? HydroColors.moonBlue
+                  : HydroColors.midnightNavy,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             const Text(
               'No Paired Harvesters Yet',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: HydroColors.deepNavy,
-              ),
+              style: TextStyle(fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             const Text(
-              'Scan a HydroReap machine QR code to pair it to your operator account, or explore the isolated Demo Mode simulator.',
+              'Add a harvester by scanning its QR code or try the local simulator.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: HydroColors.textMuted),
+              style: TextStyle(fontSize: 12),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
+              spacing: 8,
               children: [
-                FilledButton.icon(
-                  onPressed: onPairTap,
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: const Text('Scan QR Code'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: onDemoTap,
-                  icon: const Icon(Icons.science_outlined),
-                  label: const Text('Open Demo Mode'),
-                ),
+                FilledButton(onPressed: onPair, child: const Text('Scan QR')),
+                OutlinedButton(onPressed: onDemo, child: const Text('Demo')),
               ],
             ),
           ],
@@ -240,96 +273,98 @@ class _MachineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final machineAccent = isDark
+        ? HydroColors.moonBlue
+        : HydroColors.midnightNavy;
+    final machineAccentSurface = isDark
+        ? HydroColors.steelBlue.withValues(alpha: 0.18)
+        : HydroColors.moonBlue;
     final tone = switch (machine.status.toLowerCase()) {
       'online' || 'active' || 'harvesting' => StatusTone.success,
       'standby' || 'idle' => StatusTone.neutral,
       'warning' || 'low battery' => StatusTone.warning,
       _ => StatusTone.error,
     };
-
     return Card(
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         onTap: () =>
-            context.push('/machine/${Uri.encodeComponent(machine.id)}'),
+            context.push('/fleet/machine/${Uri.encodeComponent(machine.id)}'),
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.all(12),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: machineAccentSurface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: isDark
+                        ? HydroColors.steelBlue.withValues(alpha: 0.6)
+                        : HydroColors.steelBlue,
+                  ),
+                ),
+                child: Icon(
+                  Icons.directions_boat_filled_outlined,
+                  color: machineAccent,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          machine.id,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(width: 6),
+                        StatusBadge(label: machine.status, tone: tone),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
                       machine.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: HydroColors.deepNavy,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ),
-                  StatusBadge(label: machine.status, tone: tone),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${machine.id} • ${machine.pond}',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: HydroColors.textMuted,
+                    const SizedBox(height: 2),
+                    Text(
+                      machine.pond,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: colorScheme.onSurface.withValues(alpha: 0.72),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 14),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _MetricPill(
-                    icon: Icons.battery_charging_full,
-                    label: '${machine.battery.toStringAsFixed(0)}%',
-                  ),
-                  _MetricPill(
-                    icon: Icons.thermostat_outlined,
-                    label: '${machine.waterTemp.toStringAsFixed(1)}°C',
-                  ),
-                  _MetricPill(
-                    icon: Icons.scale_outlined,
-                    label: '${machine.harvestedKg.toStringAsFixed(1)} kg',
-                  ),
-                ],
+              const SizedBox(width: 8),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: machineAccentSurface,
+                ),
+                child: Icon(Icons.chevron_right, color: machineAccent),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-class _MetricPill extends StatelessWidget {
-  const _MetricPill({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 16, color: HydroColors.slateAccent),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: HydroColors.deepNavy,
-          ),
-        ),
-      ],
     );
   }
 }

@@ -8,6 +8,7 @@ import 'package:harvester_app/core/auth/token_storage.dart';
 import 'package:harvester_app/core/providers.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final class _MemoryStorage implements SessionStorage {
   _MemoryStorage({this.token});
@@ -35,6 +36,7 @@ void main() {
   testWidgets(
     'LoginScreen validates empty fields and signs in into FleetScreen',
     (tester) async {
+      SharedPreferences.setMockInitialValues({});
       final storage = _MemoryStorage();
       final mockHttp = MockClient((request) async {
         if (request.url.path == '/api/login') {
@@ -87,14 +89,49 @@ void main() {
       await tester.tap(find.text('Sign In'));
       await tester.pumpAndSettle();
 
-      expect(find.text('HydroReap Fleet'), findsOneWidget);
+      expect(find.text('My Machines'), findsOneWidget);
       expect(find.text('No Paired Harvesters Yet'), findsOneWidget);
+
+      await tester.tap(find.text('Menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dark mode'), findsOneWidget);
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.dark,
+      );
+
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+
+      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.light);
+      expect(
+        (await SharedPreferences.getInstance()).getString('appearance_mode'),
+        'light',
+      );
+
+      await tester.tap(find.text('Log Out of Operator Session'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sign Out?'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Machine & App Settings'), findsOneWidget);
+
+      await tester.tap(find.text('Log Out of Operator Session'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sign Out').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Sign In'), findsOneWidget);
     },
   );
 
   testWidgets(
     'MachineDetailScreen shows hardware guardrail and HistoryScreen clears logs',
     (tester) async {
+      SharedPreferences.setMockInitialValues({});
       final storage = _MemoryStorage(token: 'jwt-valid');
       var cleared = false;
 
@@ -156,10 +193,12 @@ void main() {
       await tester.tap(find.text('Harvester Alpha'));
       await tester.pumpAndSettle();
       expect(find.text('Hardware Control Guardrail'), findsOneWidget);
-      expect(find.text('87%'), findsOneWidget);
+      expect(find.text('22.5 kg'), findsOneWidget);
 
       // Back to Fleet, then switch to History tab
       await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Menu'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('History'));
       await tester.pumpAndSettle();

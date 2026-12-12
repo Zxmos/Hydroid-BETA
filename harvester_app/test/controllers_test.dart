@@ -200,17 +200,23 @@ void main() {
       demo.toggleSimulation();
       demo.toggleConveyor();
       demo.setTargetSpeed(85);
+      demo.setMovement(DemoMovement.forward);
+      demo.setTiltDegrees(60);
 
       expect(container.read(demoProvider).isRunning, isTrue);
       expect(container.read(demoProvider).conveyorActive, isTrue);
       expect(container.read(demoProvider).targetSpeedPct, 85);
+      expect(container.read(demoProvider).movement, DemoMovement.forward);
+      expect(container.read(demoProvider).tiltDegrees, 45);
 
       demo.simulatedEmergencyStop();
 
       final stopped = container.read(demoProvider);
       expect(stopped.isRunning, isFalse);
       expect(stopped.conveyorActive, isFalse);
+      expect(stopped.movement, DemoMovement.idle);
       expect(stopped.targetSpeedPct, 0);
+      expect(stopped.tiltDegrees, 0);
       expect(stopped.logLines.first, contains('SIMULATED E-STOP'));
     });
   });

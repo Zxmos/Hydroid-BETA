@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme.dart';
 import '../../core/models/usage_history_entry.dart';
 import '../../shared/widgets/error_banner.dart';
 import '../machines/fleet_controller.dart';
@@ -23,7 +22,10 @@ class HistoryScreen extends ConsumerWidget {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: HydroColors.error),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Clear All'),
           ),
@@ -38,6 +40,7 @@ class HistoryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colorScheme = Theme.of(context).colorScheme;
     final history = ref.watch(fleetProvider.select((s) => s.history));
     final errorMessage = ref.watch(fleetProvider.select((s) => s.errorMessage));
 
@@ -73,10 +76,10 @@ class HistoryScreen extends ConsumerWidget {
                         const SizedBox(height: 16),
                       ],
                       const SizedBox(height: 48),
-                      const Icon(
+                      Icon(
                         Icons.history,
                         size: 48,
-                        color: HydroColors.slateAccent,
+                        color: colorScheme.secondary,
                       ),
                       const SizedBox(height: 12),
                       const Text(
@@ -85,14 +88,15 @@ class HistoryScreen extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: HydroColors.deepNavy,
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'Pairing events and operator activity synced to the server will appear here.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: HydroColors.textMuted),
+                        style: TextStyle(
+                          color: colorScheme.onSurface.withValues(alpha: 0.75),
+                        ),
                       ),
                     ],
                   )
@@ -119,19 +123,17 @@ class _HistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Card(
       child: ListTile(
-        leading: const CircleAvatar(
-          backgroundColor: HydroColors.iceSurface,
-          foregroundColor: HydroColors.deepNavy,
-          child: Icon(Icons.event_note_outlined),
+        leading: CircleAvatar(
+          backgroundColor: colorScheme.surfaceContainerHighest,
+          foregroundColor: colorScheme.onSurface,
+          child: const Icon(Icons.event_note_outlined),
         ),
         title: Text(
           '${entry.action} • ${entry.machineName} (${entry.machineId})',
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            color: HydroColors.deepNavy,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
@@ -139,7 +141,9 @@ class _HistoryCard extends StatelessWidget {
             entry.details.isEmpty
                 ? entry.timestamp
                 : '${entry.details}\n${entry.timestamp}',
-            style: const TextStyle(color: HydroColors.textMuted),
+            style: TextStyle(
+              color: colorScheme.onSurface.withValues(alpha: 0.75),
+            ),
           ),
         ),
         isThreeLine: entry.details.isNotEmpty,

@@ -27,11 +27,11 @@ machine/history records, so an incomplete payload can delete data.
 | Phase | Status | Evidence / remaining work |
 |---|---|---|
 | 1. Product boundaries | Partial | Flutter is the active client and physical control is explicitly gated. Confirm publisher/package ID, offline requirements, and account recovery policy. |
-| 2. App foundation | Implemented | Material theme, responsive navigation, Riverpod, GoRouter, feature screens, API configuration. Release still needs the publisher-owned application ID. |
+| 2. App foundation | Implemented | Screenshot-aligned mobile navigation/menu and fleet/settings/profile layouts, exact Moon Blue/Steel Blue/Midnight Navy palette, persisted dark-by-default theme, Riverpod, GoRouter, and API configuration. Release still needs the publisher-owned application ID. |
 | 3. API and authentication | Implemented; production hardening open | Registration/login, secure JWT persistence, HTTP API, 12-hour expiry handling, per-process IP rate limits. Password recovery, token revocation, and shared/distributed throttling are not implemented. |
 | 4. Fleet/history | Implemented online | Authenticated sync/upsert/history operations and UI exist. No local database cache or conflict policy. |
-| 5. QR pairing | Implemented | Camera scanning, payload parsing, manual-ID fallback, authenticated machine upsert. QR pairing identifies an ID; it does not authenticate physical hardware. |
-| 6. Telemetry and controls | Demo / blocked on hardware definition | Server stores client-submitted telemetry. Demo Mode is isolated and simulated; no verified device protocol or live hardware command path exists. |
+| 5. QR pairing | Implemented | Four-step camera/manual-ID flow, payload parsing, operator confirmation, and authenticated machine upsert. QR pairing identifies an ID; it does not authenticate physical hardware. |
+| 6. Telemetry and controls | Demo / blocked on hardware definition | Server stores client-submitted telemetry. Machine detail is read-only; Demo Mode has interactive local movement/tilt/throttle simulation. No verified device protocol or live hardware command path exists. |
 | 7. Quality and release | In progress | Backend and Flutter automated checks pass. Release APK build is blocked by local Android toolchain configuration; production signing is now fail-closed but requires publisher secrets. No physical-device release test is recorded. |
 
 ## Next workflow

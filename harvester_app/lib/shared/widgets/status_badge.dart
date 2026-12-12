@@ -15,26 +15,36 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final (Color bg, Color fg) = switch (tone) {
       StatusTone.success => (
-        HydroColors.success.withValues(alpha: 0.14),
-        HydroColors.success,
+        isDark
+            ? HydroColors.steelBlue.withValues(alpha: 0.35)
+            : HydroColors.moonBlue,
+        isDark ? HydroColors.moonBlue : HydroColors.midnightNavy,
       ),
       StatusTone.warning => (
-        HydroColors.warning.withValues(alpha: 0.14),
-        HydroColors.warning,
+        isDark
+            ? HydroColors.steelBlue.withValues(alpha: 0.24)
+            : HydroColors.moonBlue,
+        isDark ? HydroColors.moonBlue : HydroColors.midnightNavy,
       ),
       StatusTone.error => (
-        HydroColors.error.withValues(alpha: 0.14),
-        HydroColors.error,
+        isDark
+            ? colorScheme.error.withValues(alpha: 0.14)
+            : HydroColors.moonBlue,
+        isDark ? colorScheme.error : HydroColors.errorStrong,
       ),
       StatusTone.demo => (
-        HydroColors.demoBadge.withValues(alpha: 0.14),
-        HydroColors.demoBadge,
+        isDark
+            ? HydroColors.steelBlue.withValues(alpha: 0.35)
+            : HydroColors.moonBlue,
+        isDark ? HydroColors.moonBlue : HydroColors.midnightNavy,
       ),
       StatusTone.neutral => (
-        HydroColors.iceSurface.withValues(alpha: 0.6),
-        HydroColors.deepNavy,
+        colorScheme.surfaceContainerHighest,
+        colorScheme.onSurface,
       ),
     };
 

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme.dart';
-
 /// Dismissible or retryable error banner for network and validation feedback.
 class ErrorBanner extends StatelessWidget {
   const ErrorBanner({super.key, required this.message, this.onRetry});
@@ -11,25 +9,23 @@ class ErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final errorColor = Theme.of(context).colorScheme.error;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: HydroColors.error.withValues(alpha: 0.09),
-        border: Border.all(color: HydroColors.error.withValues(alpha: 0.35)),
+        color: errorColor.withValues(alpha: 0.09),
+        border: Border.all(color: errorColor.withValues(alpha: 0.35)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: HydroColors.error),
+          Icon(Icons.error_outline, color: errorColor),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                color: HydroColors.error,
-                fontWeight: FontWeight.w500,
-              ),
+              style: TextStyle(color: errorColor, fontWeight: FontWeight.w500),
             ),
           ),
           if (onRetry != null) ...[
